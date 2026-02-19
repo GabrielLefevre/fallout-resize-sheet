@@ -1,8 +1,7 @@
 const MODULE_ID = "fallout-resize-sheet";
 
 /**
- * Ouvre une popup pour saisir la largeur, puis l'enregistre + applique.
- * @param {Application|null} targetApp - si fourni, applique aussi sur cette fenêtre.
+ * @param {Application|null} targetApp
  */
 async function openWidthDialog(targetApp = null) {
     const current = Number(game.settings.get(MODULE_ID, "sheetWidth") ?? 0);
@@ -41,7 +40,6 @@ async function openWidthDialog(targetApp = null) {
 
                         await game.settings.set(MODULE_ID, "sheetWidth", width);
 
-                        // Applique immédiatement :
                         if (targetApp) applyWidthToApp(targetApp, width);
                         applyWidthToAllOpenSheets(width);
 
@@ -68,9 +66,6 @@ async function openWidthDialog(targetApp = null) {
     });
 }
 
-/**
- * Applique une largeur à une Application (si c'est une sheet) via setPosition.
- */
 function applyWidthToApp(app, width) {
     try {
         if (!app?.element) return;
@@ -83,12 +78,7 @@ function applyWidthToApp(app, width) {
         const appEl = el[0];
         const contentEl = win.find(".window-content")[0];
 
-        // ===============================
-        // RESET → retour comportement normal Foundry
-        // ===============================
         if (!width || width <= 0) {
-
-            // retire tous les styles forcés
             ["width", "max-width", "left"].forEach(p =>
                 windowEl.style.removeProperty(p)
             );
@@ -105,7 +95,6 @@ function applyWidthToApp(app, width) {
                 );
             }
 
-            // force Foundry à recalculer sa taille native
             setTimeout(() => {
                 app.setPosition({});
             }, 10);
@@ -113,9 +102,6 @@ function applyWidthToApp(app, width) {
             return;
         }
 
-        // ===============================
-        // MODE WIDTH FORCÉ
-        // ===============================
         app.setPosition({ width });
 
         windowEl.style.setProperty("width", `${width}px`, "important");
@@ -132,7 +118,6 @@ function applyWidthToApp(app, width) {
             appEl.style.setProperty("width", "100%", "important");
         }
 
-        // re-apply après le render du système
         setTimeout(() => {
             app.setPosition({ width });
             windowEl.style.setProperty("width", `${width}px`, "important");
@@ -143,27 +128,17 @@ function applyWidthToApp(app, width) {
     }
 }
 
-
-
-/**
- * Applique la largeur à toutes les sheets ouvertes.
- */
 function applyWidthToAllOpenSheets(width) {
-    // ui.windows = toutes les fenêtres ouvertes, indexées par appId
     for (const app of Object.values(ui.windows)) {
         applyWidthToApp(app, width);
     }
 }
 
-/**
- * Ajoute un bouton dans l'entête des fenêtres .sheet
- */
 function injectHeaderButton(app, html) {
     try {
         const win = html?.closest?.(".window-app");
         if (!win?.length || !win.hasClass("sheet")) return;
 
-        // évite doublons
         if (html.find(".hdt-force-sheet-width-btn").length) return;
 
         const btn = $(`
@@ -175,22 +150,13 @@ function injectHeaderButton(app, html) {
 
         btn.on("click", () => openWidthDialog(app));
 
-        // Ajoute à droite dans la barre de header
         html.find(".window-header .window-title").after(btn);
     } catch (e) {
         console.error(`[${MODULE_ID}] injectHeaderButton error`, e);
     }
 }
 
-/**
- * Hook générique : se déclenche pour *toutes* les Applications rendues.
- * On filtre uniquement les fenêtres ayant .sheet.
- */
 Hooks.on("renderApplication", (app, html) => {
-    if (!game.user?.isGM) {
-        // si tu veux que tout le monde puisse le faire, supprime ce bloc
-        // return;
-    }
 
     injectHeaderButton(app, html);
 
@@ -208,7 +174,6 @@ Hooks.once("init", () => {
         default: 0
     });
 
-    // API globale (robuste pour macro)
     globalThis.FalloutResizeSheet = {
         openWidthDialog,
         applyWidthToAllOpenSheets
