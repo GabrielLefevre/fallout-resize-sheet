@@ -1,0 +1,37 @@
+{
+  "id": "fallout-resize-sheet",
+  "title": "Fallout resize sheet",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "13"
+  },
+  "authors": [
+    {
+      "name": "Preshair",
+      "discord": "Preshair",
+      "url": "https://github.com/GabrielLefevre",
+      "flags": {}
+    }
+  ],
+  "esmodules": [
+    "scripts/module.js"
+  ],
+  "flags": {
+    "canUpload": true
+  },
+  "description": "<p>Small quality-of-life module that allows you to force the width of sheet windows (Actor, Item, etc.) through a simple UI popup or macro.</p>",
+  "packs": [
+    {
+      "name": "fallout-resize-sheet",
+      "label": "Fallout resize sheet",
+      "path": "packs/fallout-resize-sheet",
+      "type": "Macro",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "system": "fallout"
+    }
+  ]
+}
